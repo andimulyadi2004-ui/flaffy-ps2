@@ -41,24 +41,23 @@ static void load_tex(GSTEXTURE *t, const unsigned char *d, int w, int h, int f) 
 }
 
 static void snd_init(void) {
-  int id, ret;
+  int id, ret, useLibsd = (SND == 6), lvl = useLibsd ? 5 : SND;
+  if (lvl < 1) return;
   SifInitIopHeap();
   SifLoadFileInit();
-#if SND == 2
-  id = SifLoadModule("rom0:LIBSD", 0, NULL);
-#else
-  id = SifExecModuleBuffer(freesd_irx, size_freesd_irx, 0, NULL, &ret);
-#endif
-  if (id < 0) return;
+  if (lvl < 2) return;
+  if (useLibsd) id = SifLoadModule("rom0:LIBSD", 0, NULL);
+  else id = SifExecModuleBuffer(freesd_irx, size_freesd_irx, 0, NULL, &ret);
+  if (id < 0 || lvl < 3) return;
   id = SifExecModuleBuffer(audsrv_irx, size_audsrv_irx, 0, NULL, &ret);
-  if (id < 0) return;
+  if (id < 0 || lvl < 4) return;
   static SifRpcClientData_t cl __attribute__((aligned(64)));
   int ok = 0;
   for (int i = 0; i < 300 && !ok; i++) {
     if (SifBindRpc(&cl, AUDSRV_IRX, 0) >= 0 && cl.server != NULL) ok = 1;
     else for (volatile int k = 0; k < 200000; k++);
   }
-  if (!ok) return;
+  if (!ok || lvl < 5) return;
   if (audsrv_init() == 0) {
     struct audsrv_fmt_t f; f.bits = 16; f.freq = 22050; f.channels = 1;
     audsrv_set_format(&f); audsrv_set_volume(MAX_VOLUME); snd_ok = 1;
@@ -130,9 +129,6 @@ int main(void) {
   SifInitRpc(0);
   SifLoadModule("rom0:SIO2MAN", 0, NULL);
   SifLoadModule("rom0:PADMAN", 0, NULL);
-#if SND
-  snd_init();
-#endif
   padInit(0);
   padPortOpen(0, 0, padBuf);
   while (padGetState(0,0) != PAD_STATE_STABLE && padGetState(0,0) != PAD_STATE_FINDCTP1) {}
@@ -160,6 +156,13 @@ int main(void) {
   static const int ws[4] = {0,1,2,1};
   int oldR1 = 0, oldR2 = 0, paused = 0, frame = 0;
   struct padButtonStatus b;
+  for (int i = 0; i < 2; i++) {
+    gsKit_clear(gs, RGBA(0,0,0,0));
+    img(&tBg, 0, 0, W, H, 1, white);
+    gsKit_queue_exec(gs);
+    gsKit_sync_flip(gs);
+  }
+  snd_init();
   reset();
 
   while (1) {
