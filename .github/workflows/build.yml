@@ -8,16 +8,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin python3-pil genisoimage
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin python3-pil genisoimage fonts-dejavu-core
       - name: SVG ke PNG ke C
         run: |
           mkdir -p gen
-          rsvg-convert -w 32  -h 32  assets/bird.svg -o gen/bird.png
-          rsvg-convert -w 64  -h 256 assets/pipe.svg -o gen/pipe.png
-          rsvg-convert -w 128 -h 128 assets/bg.svg   -o gen/bg.png
+          for f in assets/*.svg; do rsvg-convert "$f" -o "gen/$(basename "$f" .svg).png"; done
           python3 convert.py
       - name: Compile ELF
-        run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh -c "apk add --no-cache make git || (apt-get update && apt-get install -y make git); export PS2DEV=/usr/local/ps2dev; export PS2SDK=\$PS2DEV/ps2sdk; export GSKIT=\$PS2DEV/gsKit; export PATH=\$PATH:\$PS2DEV/bin:\$PS2DEV/ee/bin:\$PS2SDK/bin; make"
+        run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh build.sh
       - name: Bikin ISO
         run: |
           mkdir iso
