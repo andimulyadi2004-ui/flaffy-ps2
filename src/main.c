@@ -103,7 +103,7 @@ int main(void) {
   SifInitRpc(0);
   SifLoadModule("rom0:SIO2MAN", 0, NULL);
   SifLoadModule("rom0:PADMAN", 0, NULL);
-  snd_init();
+  /* snd_init(); */
   padInit(0);
   padPortOpen(0, 0, padBuf);
   while (padGetState(0,0) != PAD_STATE_STABLE && padGetState(0,0) != PAD_STATE_FINDCTP1) {}
