@@ -27,6 +27,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: flaffy
-          path: |
-            game0.iso
-            game1.iso
+          path: game*.iso
