@@ -24,6 +24,7 @@ jobs:
             printf 'BOOT2 = cdrom0:\\FLAFFY.ELF;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n' > iso/SYSTEM.CNF
             genisoimage -iso-level 1 -no-rr -V FLAFFY -o game$n.iso iso/
           done
+          ls -l game*.iso
       - uses: actions/upload-artifact@v4
         with:
           name: flaffy
