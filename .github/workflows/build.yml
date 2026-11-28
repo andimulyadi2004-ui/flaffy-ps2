@@ -18,7 +18,7 @@ jobs:
         run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh build.sh
       - name: Bikin ISO
         run: |
-          for n in 0 1; do
+          for n in 0 1 2; do
             rm -rf iso; mkdir iso
             cp out$n.elf iso/FLAFFY.ELF
             printf 'BOOT2 = cdrom0:\\FLAFFY.ELF;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n' > iso/SYSTEM.CNF

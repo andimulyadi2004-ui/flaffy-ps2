@@ -3,6 +3,7 @@
 #include <kernel.h>
 #include <sifrpc.h>
 #include <loadfile.h>
+#include <iopheap.h>
 #include <libpad.h>
 #include <audsrv.h>
 #include <gsKit.h>
@@ -40,9 +41,24 @@ static void load_tex(GSTEXTURE *t, const unsigned char *d, int w, int h, int f) 
 }
 
 static void snd_init(void) {
-  int ret;
-  SifExecModuleBuffer(freesd_irx, size_freesd_irx, 0, NULL, &ret);
-  SifExecModuleBuffer(audsrv_irx, size_audsrv_irx, 0, NULL, &ret);
+  int id, ret;
+  SifInitIopHeap();
+  SifLoadFileInit();
+#if SND == 2
+  id = SifLoadModule("rom0:LIBSD", 0, NULL);
+#else
+  id = SifExecModuleBuffer(freesd_irx, size_freesd_irx, 0, NULL, &ret);
+#endif
+  if (id < 0) return;
+  id = SifExecModuleBuffer(audsrv_irx, size_audsrv_irx, 0, NULL, &ret);
+  if (id < 0) return;
+  static SifRpcClientData_t cl __attribute__((aligned(64)));
+  int ok = 0;
+  for (int i = 0; i < 300 && !ok; i++) {
+    if (SifBindRpc(&cl, AUDSRV_IRX, 0) >= 0 && cl.server != NULL) ok = 1;
+    else for (volatile int k = 0; k < 200000; k++);
+  }
+  if (!ok) return;
   if (audsrv_init() == 0) {
     struct audsrv_fmt_t f; f.bits = 16; f.freq = 22050; f.channels = 1;
     audsrv_set_format(&f); audsrv_set_volume(MAX_VOLUME); snd_ok = 1;
