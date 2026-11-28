@@ -74,7 +74,7 @@ int main(void) {
   gs->DoubleBuffering = GS_SETTING_ON;
   gs->PrimAlphaEnable = GS_SETTING_ON;
   gsKit_init_screen(gs);
-  gsKit_mode_switch(gs, GS_PERSISTENT);
+  gsKit_mode_switch(gs, GS_ONESHOT);
   gsKit_set_primalpha(gs, GS_SETREG_ALPHA(0,1,0,1,0), 0);
   gsKit_vram_clear(gs);
 
