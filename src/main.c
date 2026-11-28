@@ -99,6 +99,14 @@ static void die(void) {
   play(snd_hit, SND_HIT_N);
 }
 
+static void stage(int r, int g, int b) {
+  for (int i = 0; i < 90; i++) {
+    gsKit_clear(gs, RGBA(r,g,b,0));
+    gsKit_queue_exec(gs);
+    gsKit_sync_flip(gs);
+  }
+}
+
 int main(void) {
   SifInitRpc(0);
   SifLoadModule("rom0:SIO2MAN", 0, NULL);
@@ -119,6 +127,7 @@ int main(void) {
   gsKit_mode_switch(gs, GS_ONESHOT);
   gsKit_set_primalpha(gs, GS_SETREG_ALPHA(0,1,0,1,0), 0);
   gsKit_vram_clear(gs);
+  stage(255,0,0);
 
   LT(tB[0], bird0, GS_FILTER_LINEAR); LT(tB[1], bird1, GS_FILTER_LINEAR); LT(tB[2], bird2, GS_FILTER_LINEAR);
   LT(tPipe, pipe, GS_FILTER_NEAREST); LT(tBg, bg, GS_FILTER_LINEAR);
@@ -127,6 +136,7 @@ int main(void) {
   LT(tOver, over, GS_FILTER_LINEAR); LT(tPause, pause, GS_FILTER_LINEAR);
   LT(tPanel, panel, GS_FILTER_LINEAR); LT(tMedal, medal, GS_FILTER_LINEAR);
 
+  stage(0,255,0);
   u64 white = RGBA(128,128,128,128);
   static const int ws[4] = {0,1,2,1};
   int oldR1 = 0, oldR2 = 0, paused = 0, frame = 0;
