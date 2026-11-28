@@ -10,8 +10,8 @@
 #include "textures.h"
 #include "sounds.h"
 
-#ifndef STEP
-#define STEP 4
+#ifndef SND
+#define SND 0
 #endif
 #define W 640
 #define H 448
@@ -114,7 +114,9 @@ int main(void) {
   SifInitRpc(0);
   SifLoadModule("rom0:SIO2MAN", 0, NULL);
   SifLoadModule("rom0:PADMAN", 0, NULL);
-  /* snd_init(); */
+#if SND
+  snd_init();
+#endif
   padInit(0);
   padPortOpen(0, 0, padBuf);
   while (padGetState(0,0) != PAD_STATE_STABLE && padGetState(0,0) != PAD_STATE_FINDCTP1) {}
@@ -130,8 +132,6 @@ int main(void) {
   gsKit_mode_switch(gs, GS_ONESHOT);
   gsKit_set_primalpha(gs, GS_SETREG_ALPHA(0,1,0,1,0), 0);
   gsKit_vram_clear(gs);
-  stage(255,0,0);
-  if (STEP==1) while(1) stage(255,0,0);
 
   LT(tB[0], bird0, GS_FILTER_LINEAR); LT(tB[1], bird1, GS_FILTER_LINEAR); LT(tB[2], bird2, GS_FILTER_LINEAR);
   LT(tPipe, pipe, GS_FILTER_NEAREST); LT(tBg, bg, GS_FILTER_LINEAR);
@@ -140,8 +140,6 @@ int main(void) {
   LT(tOver, over, GS_FILTER_LINEAR); LT(tPause, pause, GS_FILTER_LINEAR);
   LT(tPanel, panel, GS_FILTER_LINEAR); LT(tMedal, medal, GS_FILTER_LINEAR);
 
-  stage(0,255,0);
-  if (STEP==2) while(1) stage(0,255,0);
   u64 white = RGBA(128,128,128,128);
   static const int ws[4] = {0,1,2,1};
   int oldR1 = 0, oldR2 = 0, paused = 0, frame = 0;
@@ -213,8 +211,7 @@ int main(void) {
       gsKit_prim_sprite_texture(gs, &tGround, x+ox, GROUND+oy, 0, 0, x+64+ox, H+oy+8, 64, 48, 3, white);
 
     int wf = (state >= 2) ? 1 : ws[(frame / 5) % 4];
-    if (STEP==3) img(&tB[wf], BX+ox-20, by+oy-20, 40, 40, 4, white);
-    else draw_rot(&tB[wf], BX + ox, by + oy, 40, 40, ang, white);
+    draw_rot(&tB[wf], BX + ox, by + oy, 40, 40, ang, white);
 
     if (state == 0) {
       img(&tTitle, W/2 - 192, 70, 384, 96, 5, white);
