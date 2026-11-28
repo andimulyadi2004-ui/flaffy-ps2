@@ -18,13 +18,17 @@ jobs:
         run: docker run --rm -v "$PWD":/src -w /src ps2dev/ps2dev:latest sh build.sh
       - name: Bikin ISO
         run: |
-          mkdir iso
-          cp flaffy.elf iso/FLAFFY.ELF
-          printf 'BOOT2 = cdrom0:\\FLAFFY.ELF;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n' > iso/SYSTEM.CNF
-          genisoimage -iso-level 1 -no-rr -V FLAFFY -o flaffy.iso iso/
+          for n in 1 2 3 4; do
+            rm -rf iso; mkdir iso
+            cp out$n.elf iso/FLAFFY.ELF
+            printf 'BOOT2 = cdrom0:\\FLAFFY.ELF;1\r\nVER = 1.00\r\nVMODE = NTSC\r\n' > iso/SYSTEM.CNF
+            genisoimage -iso-level 1 -no-rr -V FLAFFY -o step$n.iso iso/
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: flaffy
           path: |
-            flaffy.iso
-            flaffy.elf
+            step1.iso
+            step2.iso
+            step3.iso
+            step4.iso
